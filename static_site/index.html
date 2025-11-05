@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recipe Manager — Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Recipe Manager — Static Demo</h1>
+    <p class="small-note">This is a static demo built from your SQL dump. No server required — open these pages in a browser.</p>
+    <ul>
+      <li><a href="catalog.html">Catalog (ingredients &amp; recipes)</a></li>
+      <li><a href="cart.html">Cart / Checkout</a></li>
+    </ul>
+    <hr>
+    <h3>About this demo</h3>
+    <p>The demo loads sample data extracted from your `recipe_manager.sql`. You can add items to a cart (saved in localStorage), view the cart, and "checkout" — which will create a local shopping list and reduce inventory in the demo database (again local only).</p>
+    <p>If you want this to operate against a real MySQL server, I can convert to a small server app (Flask/Node) — tell me which you'd prefer.</p>
+    <p><a href="catalog.html">Go to Catalog →</a></p>
+  </div>
+</body>
+</html>

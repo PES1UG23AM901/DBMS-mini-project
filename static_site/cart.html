@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cart / Checkout</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Cart</h1>
+    <p><a href="catalog.html">◀ Back to Catalog</a></p>
+    <div id="cart-area"></div>
+    <div id="checkout-result"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    let state = window.DemoDB.load();
+    function renderCart(){
+      const cart = JSON.parse(localStorage.getItem('cart') || '{}');
+      const area = document.getElementById('cart-area'); area.innerHTML='';
+      const keys = Object.keys(cart);
+      if(keys.length===0){ area.innerHTML='<p>Cart empty.</p>'; return; }
+      let html = '<table class="table"><thead><tr><th>Name</th><th>Qty</th><th>Unit</th><th>Action</th></tr></thead><tbody>';
+      keys.forEach(k=>{
+        const ing = state.ingredients.find(x=>x.IngredientID===parseInt(k));
+        html += `<tr><td>${ing?ing.Name:'? (id:'+k+')'}</td><td>${cart[k]}</td><td>${ing?ing.Unit:''}</td><td><button onclick="remove(${k})">Remove</button></td></tr>`;
+      });
+      html += '</tbody></table>';
+      html += '<button onclick="checkout()">Checkout (simulate create shopping list)</button> <button onclick="clearCart()">Clear cart</button>';
+      area.innerHTML = html;
+    }
+
+    function remove(iid){ const cart = JSON.parse(localStorage.getItem('cart')||'{}'); delete cart[iid]; localStorage.setItem('cart', JSON.stringify(cart)); renderCart(); }
+    function clearCart(){ localStorage.removeItem('cart'); renderCart(); }
+
+    function checkout(){
+      const cart = JSON.parse(localStorage.getItem('cart')||'{}');
+      if(Object.keys(cart).length===0){ alert('Cart empty'); return; }
+      // simulate creating shoppinglist and decrementing inventory in demo state
+      const nextListId = (state.shoppinglists.length? state.shoppinglists[state.shoppinglists.length-1].ListID + 1 : 1);
+      const items = [];
+      for(const [k,v] of Object.entries(cart)){
+        const iid = parseInt(k);
+        const ing = state.ingredients.find(x=>x.IngredientID===iid);
+        items.push({ IngredientID: iid, Quantity: v, Price: 0 });
+        if(ing) ing.QuantityAvailable = Math.max(0, ing.QuantityAvailable - v);
+      }
+      state.shoppinglists.push({ ListID: nextListId, UserID: 1, DateCreated: new Date().toISOString().slice(0,10), TotalCost:0.0, items });
+      window.DemoDB.save(state);
+      localStorage.removeItem('cart');
+      document.getElementById('checkout-result').innerHTML = `<p>Created shopping list ${nextListId} (in local demo storage).</p><p><a href="catalog.html">Back to catalog to see inventory changes</a></p>`;
+      renderCart();
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Ingredients</h2>
+  <table class="table table-striped">
+    <thead><tr><th>ID</th><th>Name</th><th>Unit</th><th>Calories</th><th>Available</th><th>Add</th></tr></thead>
+    <tbody>
+      {% for ing in ingredients %}
+        <tr>
+          <td>{{ ing.IngredientID }}</td>
+          <td>{{ ing.Name }}</td>
+          <td>{{ ing.Unit }}</td>
+          <td>{{ ing.Calories }}</td>
+          <td>{{ ing.QuantityAvailable }}</td>
+          <td>
+            <form method="post" action="{{ url_for('cart_add') }}" class="d-flex">
+              <input type="hidden" name="ingredient_id" value="{{ ing.IngredientID }}" />
+              <input class="form-control form-control-sm me-1" name="quantity" value="1" style="width:80px;" />
+              <button class="btn btn-sm btn-primary" type="submit">Add</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

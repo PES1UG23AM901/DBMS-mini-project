@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Shopping Lists</h2>
+  {% if not lists %}
+    <p>No shopping lists found.</p>
+  {% else %}
+    {% for l in lists %}
+      <div class="card mb-2">
+        <div class="card-body">
+          <h5 class="card-title">List {{ l.ListID }} — User {{ l.UserID }} — {{ l.DateCreated }}</h5>
+          {% if l.items %}
+            <ul>
+              {% for it in l.items %}
+                <li>{{ it.Name }} — {{ it.Quantity }} {{ it.Price }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>No items.</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

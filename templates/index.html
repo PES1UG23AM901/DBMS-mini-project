@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="jumbotron">
+    <h1 class="display-5">Recipe Manager Demo</h1>
+    <p class="lead">Browse ingredients and recipes. Add ingredients to cart and checkout to create a shopping list in the database.</p>
+    <p><a class="btn btn-primary" href="{{ url_for('ingredients') }}">View Ingredients</a>
+    <a class="btn btn-secondary" href="{{ url_for('recipes') }}">View Recipes</a></p>
+  </div>
+{% endblock %}

@@ -1,0 +1,5 @@
+body{font-family:Segoe UI,Arial,sans-serif;background:#f7f7fb}
+.container{max-width:980px;margin:24px auto}
+.table th, .table td{vertical-align:middle}
+.badge-low{background:#dc3545;color:white}
+.small-note{font-size:0.9rem;color:#666}

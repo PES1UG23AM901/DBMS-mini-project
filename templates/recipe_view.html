@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h3>Recipe Ingredients</h3>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Name</th><th>Qty</th><th>Unit</th></tr></thead>
+    <tbody>
+      {% for ing in ingredients %}
+        <tr>
+          <td>{{ ing.IngredientID }}</td>
+          <td>{{ ing.Name }}</td>
+          <td>{{ ing.Quantity }}</td>
+          <td>{{ ing.Unit }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="{{ url_for('recipe_add_to_cart', rid=recipe_id) }}">
+    <button class="btn btn-primary">Add all ingredients to cart</button>
+  </form>
+{% endblock %}

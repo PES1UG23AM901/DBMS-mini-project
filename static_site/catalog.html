@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Catalog — Ingredients & Recipes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Catalog</h1>
+    <p><a href="index.html">◀ Back</a> | <a href="cart.html">View Cart</a></p>
+
+    <h2>Ingredients</h2>
+    <table class="table">
+      <thead><tr><th>ID</th><th>Name</th><th>Unit</th><th>Calories</th><th>Available</th><th>Add</th></tr></thead>
+      <tbody id="ings-body"></tbody>
+    </table>
+
+    <h2>Recipes</h2>
+    <table class="table">
+      <thead><tr><th>ID</th><th>Name</th><th>Time</th><th>Servings</th><th>Category</th><th>Actions</th></tr></thead>
+      <tbody id="recipes-body"></tbody>
+    </table>
+
+    <div id="recipe-details"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const state = window.DemoDB.load();
+    function renderIngredients(){
+      const t = document.getElementById('ings-body'); t.innerHTML='';
+      state.ingredients.forEach(i=>{
+        const tr = document.createElement('tr');
+        const low = i.QuantityAvailable < 100 ? ' <span class="badge-low">LOW</span>' : '';
+        tr.innerHTML = `<td>${i.IngredientID}</td><td>${i.Name}</td><td>${i.Unit}</td><td>${i.Calories}</td><td>${i.QuantityAvailable}${low}</td>`;
+        const addTd = document.createElement('td');
+        const form = document.createElement('form');
+        form.onsubmit = (e)=>{ e.preventDefault(); const qty = parseFloat(e.target.qty.value); addToCart(i.IngredientID, qty); };
+        form.innerHTML = `<input name="qty" value="1" style="width:70px" /> <button type="submit">Add</button>`;
+        addTd.appendChild(form);
+        tr.appendChild(addTd);
+        t.appendChild(tr);
+      });
+    }
+
+    function renderRecipes(){
+      const t = document.getElementById('recipes-body'); t.innerHTML='';
+      state.recipes.forEach(r=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.RecipeID}</td><td>${r.Name}</td><td>${r.CookingTime||''}</td><td>${r.Servings||''}</td><td>${r.Category||''}</td>`;
+        const aTd = document.createElement('td');
+        const viewBtn = document.createElement('button'); viewBtn.textContent='View'; viewBtn.onclick = ()=> showRecipe(r.RecipeID);
+        const addBtn = document.createElement('button'); addBtn.textContent='Add Ingredients to Cart'; addBtn.style.marginLeft='8px'; addBtn.onclick = ()=> addRecipeToCart(r.RecipeID);
+        aTd.appendChild(viewBtn); aTd.appendChild(addBtn);
+        tr.appendChild(aTd);
+        t.appendChild(tr);
+      });
+    }
+
+    function showRecipe(id){
+      const r = state.recipes.find(x=>x.RecipeID===id);
+      const div = document.getElementById('recipe-details');
+      if(!r){ div.innerHTML='Recipe not found'; return; }
+      let html = `<h3>${r.Name}</h3>`;
+      if(!r.ingredients||r.ingredients.length===0) html += '<p><em>No ingredient details in dump.</em></p>';
+      else{
+        html += '<table class="table"><thead><tr><th>ID</th><th>Name</th><th>Quantity</th><th>Unit</th></tr></thead><tbody>';
+        r.ingredients.forEach(it=>{
+          const ing = state.ingredients.find(x=>x.IngredientID===it.IngredientID) || {};
+          html += `<tr><td>${it.IngredientID}</td><td>${ing.Name||'?'}</td><td>${it.Quantity}</td><td>${ing.Unit||''}</td></tr>`;
+        });
+        html += '</tbody></table>';
+      }
+      html += `<button onclick="addRecipeToCart(${r.RecipeID})">Add all to cart</button>`;
+      div.innerHTML = html;
+    }
+
+    function addToCart(iid, qty){
+      const cart = JSON.parse(localStorage.getItem('cart')||'{}');
+      cart[iid] = (cart[iid]||0) + qty;
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert('Added to cart');
+    }
+
+    function addRecipeToCart(rid){
+      const r = state.recipes.find(x=>x.RecipeID===rid);
+      if(!r || !r.ingredients) { alert('No ingredients for this recipe in demo'); return; }
+      r.ingredients.forEach(it=> addToCart(it.IngredientID, it.Quantity));
+      alert('Recipe ingredients added to cart');
+    }
+
+    // init
+    renderIngredients(); renderRecipes();
+  </script>
+</body>
+</html>
