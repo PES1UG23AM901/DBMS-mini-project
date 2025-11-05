@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="glow mb-4">🧾 Meal Plans</h2>
+
+<!-- Create new plan card -->
+<div class="card mb-4 shadow-sm" style="background-color:#101010; border:1px solid #00ff7f;">
+  <div class="card-body">
+    <h5 class="card-title text-accent">Create a new meal plan</h5>
+    <form class="row g-2" method="post" action="{{ url_for('mealplan_new') }}">
+      <div class="col-md-4">
+        <label class="form-label">Start</label>
+        <input class="form-control" type="date" name="start_date" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">End</label>
+        <input class="form-control" type="date" name="end_date" required>
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <button class="btn btn-accent w-100">➕ Create Plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- If no plans exist -->
+{% if not plans %}
+  <p class="text-muted">No meal plans yet. Create one above!</p>
+
+<!-- If plans exist -->
+{% else %}
+  {% for p in plans %}
+  <div class="card mb-4 shadow-sm" style="background-color:#121212; border:1px solid #00ff7f;">
+    <div class="card-body">
+      <h5 class="card-title mb-3" style="color:#00ff7f;">
+        Plan #{{ p.PlanID }}
+        <span class="badge bg-dark border border-success">User {{ p.UserID }}</span>
+        <small class="text-muted">({{ p.StartDate }} → {{ p.EndDate }})</small>
+      </h5>
+
+      <!-- Recipes within this meal plan -->
+      {% if p.recipes %}
+        <ul class="list-group list-group-flush">
+          {% for r in p.recipes %}
+            <li class="list-group-item d-flex justify-content-between align-items-center" 
+                style="background-color:#181818; color:#d8ffd8; border-color:#00ff7f;">
+              <span>{{ r.Name }} ({{ r.Servings }} servings)</span>
+              <div>
+                <a class="btn btn-accent btn-sm" href="{{ url_for('recipe_view', rid=r.RecipeID) }}">View</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-2">No recipes added yet.</p>
+      {% endif %}
+
+      <!-- Action buttons -->
+      <div class="d-flex gap-3 mt-3">
+        <!-- Update -->
+        <form method="post" action="{{ url_for('update_mealplan', plan_id=p.PlanID) }}" class="flex-grow-1">
+          <div class="row g-2">
+            <div class="col">
+              <input type="date" class="form-control form-control-sm" name="start_date" value="{{ p.StartDate }}">
+            </div>
+            <div class="col">
+              <input type="date" class="form-control form-control-sm" name="end_date" value="{{ p.EndDate }}">
+            </div>
+            <div class="col">
+              <button type="submit" class="btn btn-accent btn-sm w-100">✏️ Update</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Delete -->
+        <form method="post" action="{{ url_for('delete_mealplan', plan_id=p.PlanID) }}">
+          <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

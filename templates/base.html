@@ -1,36 +1,203 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Recipe Manager</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  </head>
-  <body class="p-4">
-    <div class="container">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light mb-3">
-        <a class="navbar-brand" href="{{ url_for('index') }}">RecipeManager</a>
-        <div class="collapse navbar-collapse">
-          <ul class="navbar-nav mr-auto">
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('ingredients') }}">Ingredients</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('recipes') }}">Recipes</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('cart_view') }}">Cart</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('shoppinglists') }}">Shopping Lists</a></li>
-          </ul>
-        </div>
-      </nav>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>RecipeManager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-      {% with messages = get_flashed_messages() %}
-        {% if messages %}
-          <div class="mb-3">
-            {% for m in messages %}
-              <div class="alert alert-info">{{ m }}</div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
+  <style>
+    :root {
+      --bg-dark: #0b0b0b;
+      --card-dark: #121212;
+      --text-light: #d8ffd8;
+      --accent: #00ff7f;
+      --accent-hover: #00cc66;
+      --border-dark: #1f1f1f;
+      .card {
+     background-color: #121212 !important;
+      border: 1px solid #00ff7f;
+     color: #d8ffd8;
+    }
 
-      {% block content %}{% endblock %}
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ===== Navbar ===== */
+    .navbar {
+      background: #0d0d0d;
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 0 10px rgba(0,255,127,0.1);
+    }
+
+    .navbar-brand {
+      font-size: 1.6rem;
+      color: var(--accent) !important;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .nav-link {
+      color: #b8b8b8 !important;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .nav-link:hover {
+      color: var(--accent) !important;
+      text-shadow: 0 0 10px var(--accent);
+    }
+
+    /* ===== Container ===== */
+    .container {
+      background-color: var(--card-dark);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 2rem;
+      box-shadow: 0 0 15px rgba(0,255,127,0.15);
+    }
+
+    /* ===== Tables ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 10px rgba(0,255,127,0.15);
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid var(--accent);
+      text-align: center;
+    }
+
+    th {
+      background-color: #002d1a;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #151515;
+    }
+
+    tr:hover {
+      background-color: #002d1a;
+      transition: 0.2s ease-in-out;
+    }
+
+    /* ===== Buttons ===== */
+    .btn-accent {
+      background-color: var(--accent);
+      color: black;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 8px rgba(0,255,127,0.3);
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      box-shadow: 0 0 15px var(--accent);
+      transform: scale(1.05);
+    }
+
+    .btn-danger {
+      background-color: #ff4d4d;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      transition: 0.3s;
+    }
+
+    .btn-danger:hover {
+      background-color: #ff1a1a;
+      box-shadow: 0 0 10px rgba(255,0,0,0.5);
+    }
+
+    /* ===== Inputs ===== */
+    input, select {
+      background-color: #1a1a1a;
+      color: var(--text-light);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px;
+      margin: 5px 0;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    /* ===== Alerts ===== */
+    .alert {
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background-color: rgba(0,255,127,0.1);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== Flash glow animation ===== */
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px var(--accent); }
+      50% { box-shadow: 0 0 15px var(--accent); }
+      100% { box-shadow: 0 0 5px var(--accent); }
+    }
+
+    .glow {
+      animation: glow 2s infinite alternate;
+    }
+  </style>
+</head>
+
+<body>
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand glow" href="{{ url_for('index') }}">RecipeManager</a>
+    <button class="navbar-toggler text-light" data-bs-toggle="collapse" data-bs-target="#nav">☰</button>
+    <div id="nav" class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('ingredients') }}">Ingredients</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('recipes') }}">Recipes</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('cart_view') }}">Cart</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('shoppinglists') }}">Shopping Lists</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('mealplans') }}">Meal Plans</a></li>
+      </ul>
     </div>
-  </body>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
 </html>

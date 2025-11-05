@@ -52,4 +52,4 @@ Next improvements you might want
 - Hook the UI to the `use_recipe` transaction (deduct inventory when preparing a recipe).
 - Add tests and Dockerfile for easier deployment.
 
-If you want, I can now run a quick local check script (create a small Python script) to verify DB connectivity using the credentials you provide, or I can finish wiring the app to also decrement inventory on checkout. Which would you prefer?
+

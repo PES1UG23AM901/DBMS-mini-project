@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
-  <div class="jumbotron">
-    <h1 class="display-5">Recipe Manager Demo</h1>
-    <p class="lead">Browse ingredients and recipes. Add ingredients to cart and checkout to create a shopping list in the database.</p>
-    <p><a class="btn btn-primary" href="{{ url_for('ingredients') }}">View Ingredients</a>
-    <a class="btn btn-secondary" href="{{ url_for('recipes') }}">View Recipes</a></p>
-  </div>
+<!-- <div class="p-5 mb-4 bg-light rounded-3 border"> -->
+  <div class="card text-center p-5" style="background-color: #0d0d0d; border: 1px solid #00ff7f;">
+  <h1 style="color: #00ff7f;">Welcome to Recipe Manager</h1>
+  <p style="color: #d8ffd8;">Manage your recipes and ingredients easily!</p>
+</div>
+
+<!-- </div> -->
 {% endblock %}

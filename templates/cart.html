@@ -1,30 +1,37 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h2>Shopping Cart</h2>
-  {% if not items %}
-    <p>Your cart is empty.</p>
-  {% else %}
-    <table class="table">
-      <thead><tr><th>ID</th><th>Name</th><th>Qty</th><th>Unit</th><th>Action</th></tr></thead>
-      <tbody>
-        {% for it in items %}
-          <tr>
-            <td>{{ it.IngredientID }}</td>
-            <td>{{ it.Name }}</td>
-            <td>{{ it.Quantity }}</td>
-            <td>{{ it.Unit }}</td>
-            <td>
-              <form method="post" action="{{ url_for('cart_remove') }}">
-                <input type="hidden" name="ingredient_id" value="{{ it.IngredientID }}" />
-                <button class="btn btn-sm btn-danger" type="submit">Remove</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <form method="post" action="{{ url_for('checkout') }}">
-      <button class="btn btn-success">Checkout (create shopping list)</button>
-    </form>
-  {% endif %}
+<h3 class="glow">Shopping Cart</h3>
+{% if not items %}
+  <p class="text-muted">Your cart is empty.</p>
+{% else %}
+  <table class="table align-middle">
+    <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Qty</th><th>Unit</th><th></th></tr></thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.IngredientID }}</td>
+        <td>{{ it.Name }}</td>
+        <td>{{ it.Quantity }}</td>
+        <td>{{ it.Unit }}</td>
+        <td>
+          <form method="post" action="{{ url_for('cart_remove') }}">
+            <input type="hidden" name="ingredient_id" value="{{ it.IngredientID }}">
+            <button class="btn btn-outline-danger btn-sm">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  
+
+  <form method="post" action="{{ url_for('checkout') }}">
+    <button class="btn btn-accent">Checkout (create shopping list)</button>
+  </form>
+  
+  <form method="post" action="{{ url_for('cart_clear') }}">
+  <button type="submit" class="btn btn-danger mt-3">🗑️ Clear Cart</button>
+  </form>
+  
+{% endif %}
 {% endblock %}

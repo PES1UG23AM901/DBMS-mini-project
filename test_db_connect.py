@@ -1,7 +1,7 @@
 import mysql.connector
 from mysql.connector import errors
 
-password = "Virajis1$Great"
+password = "Viv_15_ian"
 user = 'root'
 port = 3306
 

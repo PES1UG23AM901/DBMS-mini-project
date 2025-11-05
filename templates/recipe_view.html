@@ -1,20 +1,48 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h3>Recipe Ingredients</h3>
+<h3 class="mb-3">Recipe #{{ recipe_id }}</h3>
+
+{% if not ingredients %}
+  <p class="text-muted">No ingredients mapped.</p>
+{% else %}
   <table class="table">
-    <thead><tr><th>ID</th><th>Name</th><th>Qty</th><th>Unit</th></tr></thead>
+    <thead class="table-light"><tr><th>Ingredient</th><th>Qty</th><th>Unit</th></tr></thead>
     <tbody>
-      {% for ing in ingredients %}
+      {% for it in ingredients %}
         <tr>
-          <td>{{ ing.IngredientID }}</td>
-          <td>{{ ing.Name }}</td>
-          <td>{{ ing.Quantity }}</td>
-          <td>{{ ing.Unit }}</td>
+          <td>{{ it.Name }}</td>
+          <td>{{ it.Quantity }}</td>
+          <td>{{ it.Unit }}</td>
         </tr>
       {% endfor %}
     </tbody>
   </table>
-  <form method="post" action="{{ url_for('recipe_add_to_cart', rid=recipe_id) }}">
-    <button class="btn btn-primary">Add all ingredients to cart</button>
+{% endif %}
+
+<form method="post" action="{{ url_for('recipe_add_to_cart', rid=recipe_id) }}" class="mb-3">
+  <button class="btn btn-accent">Add all to Cart</button>
+</form>
+
+<div class="card p-3">
+  <form method="post" action="{{ url_for('mealplan_add_recipe', pid=plans[0].PlanID if plans else 0) }}"
+        onsubmit="this.action=this.action.replace('/0/','/'+document.getElementById('planSel').value+'/');">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label">Add to Meal Plan</label>
+        <select id="planSel" class="form-select">
+          {% for p in plans %}
+            <option value="{{ p.PlanID }}">Plan #{{ p.PlanID }} ({{ p.StartDate }} → {{ p.EndDate }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="hidden" name="recipe_id" value="{{ recipe_id }}">
+        <button class="btn btn-outline-success">Add Recipe to Selected Plan</button>
+      </div>
+      <div class="col-md-3 text-end">
+        <a class="btn btn-outline-secondary" href="{{ url_for('mealplans') }}">Manage Meal Plans</a>
+      </div>
+    </div>
   </form>
+</div>
 {% endblock %}

@@ -1,21 +1,23 @@
 {% extends 'base.html' %}
 {% block content %}
-  <h2>Recipes</h2>
-  <table class="table table-striped">
-    <thead><tr><th>ID</th><th>Name</th><th>Time</th><th>Servings</th><th>Category</th><th>Actions</th></tr></thead>
-    <tbody>
-      {% for r in recipes %}
-        <tr>
-          <td>{{ r.RecipeID }}</td>
-          <td>{{ r.Name }}</td>
-          <td>{{ r.CookingTime }}</td>
-          <td>{{ r.Servings }}</td>
-          <td>{{ r.Category }}</td>
-          <td>
-            <a class="btn btn-sm btn-secondary" href="{{ url_for('recipe_view', rid=r.RecipeID) }}">View</a>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<h3 class="mb-3">Recipes</h3>
+{% if not recipes %}
+  <p class="text-muted">No recipes found.</p>
+{% else %}
+<div class="row g-3">
+  {% for r in recipes %}
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">{{ r.Name }}</h5>
+        <p class="mb-1"><strong>Category:</strong> {{ r.Category }}</p>
+        <p class="mb-1"><strong>Servings:</strong> {{ r.Servings }}</p>
+        <p class="mb-3"><strong>Cooking Time:</strong> {{ r.CookingTime }} min</p>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('recipe_view', rid=r.RecipeID) }}">View</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 {% endblock %}
