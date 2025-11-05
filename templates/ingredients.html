@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h3>Ingredients</h3>
+<h2 class="glow mb-4">🥗 Ingredients</h2>
 
+<div class="d-flex justify-content-between align-items-center mb-3">
   <div class="d-flex gap-2">
     <form method="get" action="{{ url_for('ingredients') }}" class="d-flex">
       <input name="search" value="{{ search }}" class="form-control form-control-sm me-2" placeholder="Search..." />
@@ -12,86 +12,88 @@
         <option value="Calories" {% if sort=='Calories' %}selected{% endif %}>Calories</option>
         <option value="QuantityAvailable" {% if sort=='QuantityAvailable' %}selected{% endif %}>Available</option>
       </select>
-      <button class="btn btn-outline-success btn-sm">Apply</button>
+      <button class="btn btn-accent btn-sm">Apply</button>
     </form>
-
-    <button class="btn btn-accent btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
-      + Add Ingredient
-    </button>
   </div>
+
+  <button class="btn btn-accent btn-sm" data-bs-toggle="modal" data-bs-target="#addModal">
+    + Add Ingredient
+  </button>
 </div>
 
 <div class="table-responsive">
-<table class="table align-middle table-hover">
-  <thead class="table-light">
-    <tr>
-      <th>ID</th><th>Name</th><th>Unit</th><th>Calories</th><th>Available</th><th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-  {% for ing in ingredients %}
-    <tr>
-      <td>{{ ing.IngredientID }}</td>
-      <td class="fw-semibold">{{ ing.Name }}</td>
-      <td>{{ ing.Unit }}</td>
-      <td>{{ ing.Calories }}</td>
-      <td><span class="badge bg-light text-dark">{{ ing.QuantityAvailable|int }}</span></td>
-      <td>
-        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ ing.IngredientID }}">Edit</button>
-        <form action="{{ url_for('delete_ingredient', iid=ing.IngredientID) }}" method="post" class="d-inline">
-          <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this ingredient?')">Delete</button>
-        </form>
-      </td>
-    </tr>
-
-    <!-- Edit Modal -->
-    <div class="modal fade" id="editModal{{ ing.IngredientID }}" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <form method="post" action="{{ url_for('edit_ingredient', iid=ing.IngredientID) }}">
-            <div class="modal-header">
-              <h5 class="modal-title">Edit Ingredient #{{ ing.IngredientID }}</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-              <div class="mb-2">
-                <label class="form-label">Name</label>
-                <input name="name" value="{{ ing.Name }}" class="form-control" required>
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Unit</label>
-                <input name="unit" value="{{ ing.Unit }}" class="form-control" required>
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Calories</label>
-                <input name="calories" type="number" value="{{ ing.Calories }}" class="form-control" required>
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Quantity Available</label>
-                <input name="quantity" type="number" step="1" value="{{ ing.QuantityAvailable|int }}" class="form-control" required>
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button class="btn btn-accent">Save</button>
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            </div>
+  <table class="table align-middle table-hover" style="background-color:#121212; border:1px solid #00ff7f;">
+    <thead style="background-color:#181818; color:#00ff7f;">
+      <tr>
+        <th>ID</th><th>Name</th><th>Unit</th><th>Calories</th><th>Available</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for ing in ingredients %}
+      <tr style="color:#d8ffd8;">
+        <td>{{ ing.IngredientID }}</td>
+        <td class="fw-semibold">{{ ing.Name }}</td>
+        <td>{{ ing.Unit }}</td>
+        <td>{{ ing.Calories }}</td>
+        <td><span class="badge bg-dark border border-success">{{ ing.QuantityAvailable|int }}</span></td>
+        <td>
+          <!-- ✅ Fixed Edit button color -->
+          <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ ing.IngredientID }}">✏️ Edit</button>
+          
+          <form action="{{ url_for('delete_ingredient', iid=ing.IngredientID) }}" method="post" class="d-inline">
+            <button class="btn btn-danger btn-sm" onclick="return confirm('Delete this ingredient?')">🗑️ Delete</button>
           </form>
+        </td>
+      </tr>
+
+      <!-- Edit Modal -->
+      <div class="modal fade" id="editModal{{ ing.IngredientID }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content" style="background-color:#121212; color:#d8ffd8; border:1px solid #00ff7f;">
+            <form method="post" action="{{ url_for('edit_ingredient', iid=ing.IngredientID) }}">
+              <div class="modal-header border-success">
+                <h5 class="modal-title" style="color:#00ff7f;">Edit Ingredient #{{ ing.IngredientID }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="mb-2">
+                  <label class="form-label">Name</label>
+                  <input name="name" value="{{ ing.Name }}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Unit</label>
+                  <input name="unit" value="{{ ing.Unit }}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Calories</label>
+                  <input name="calories" type="number" value="{{ ing.Calories }}" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Quantity Available</label>
+                  <input name="quantity" type="number" step="1" value="{{ ing.QuantityAvailable|int }}" class="form-control" required>
+                </div>
+              </div>
+              <div class="modal-footer border-success">
+                <button class="btn btn-accent">💾 Save</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
-  {% endfor %}
-  </tbody>
-</table>
+    {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <!-- Add Ingredient Modal -->
 <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <div class="modal-content">
+    <div class="modal-content" style="background-color:#121212; color:#d8ffd8; border:1px solid #00ff7f;">
       <form method="post" action="{{ url_for('add_ingredient') }}">
-        <div class="modal-header">
-          <h5 class="modal-title">Add Ingredient</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-header border-success">
+          <h5 class="modal-title" style="color:#00ff7f;">Add Ingredient</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
           <div class="mb-3">
@@ -111,8 +113,8 @@
             <input type="number" name="quantity" class="form-control" required min="0" step="1">
           </div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-accent">Add</button>
+        <div class="modal-footer border-success">
+          <button class="btn btn-accent">➕ Add</button>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
         </div>
       </form>
